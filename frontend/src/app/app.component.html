@@ -1,0 +1,34 @@
+<div class="app-shell">
+  <header class="topbar no-print" *ngIf="currentUser$ | async as user">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">OPD</span>
+        <div>
+          <div class="brand-title">OPD Clinic Portal</div>
+          <div class="brand-sub">Outpatient Mini-Module</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a routerLink="/patients" routerLinkActive="active">Patients</a>
+        <a routerLink="/appointments" routerLinkActive="active">Appointments</a>
+        <a routerLink="/consultation" routerLinkActive="active">Consultation</a>
+        <a routerLink="/reports" routerLinkActive="active">Reports</a>
+      </nav>
+
+      <div class="user-menu">
+        <div class="user-info">
+          <span class="user-name">{{ user.displayName }}</span>
+          <span class="user-role">{{ user.role }}</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="logout()">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

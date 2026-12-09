@@ -1,0 +1,114 @@
+.consult-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .consult-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.patient-banner {
+  background: var(--primary-soft);
+  border: 1px solid #bfe3dc;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+
+.banner-meta {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.banner-right {
+  text-align: right;
+}
+
+.banner-doc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.completed-box {
+  background: var(--success-soft);
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.completed-heading {
+  font-weight: 700;
+  color: var(--success);
+  margin-bottom: 8px;
+}
+
+.saved-notes {
+  margin: 10px 0 6px;
+  font-size: 0.94rem;
+}
+
+.completed-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.vitals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.vital-chip {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.82rem;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history-card {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 13px;
+}
+
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.history-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.history-notes {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}

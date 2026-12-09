@@ -1,0 +1,10 @@
+.full-width {
+  width: 100%;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+}

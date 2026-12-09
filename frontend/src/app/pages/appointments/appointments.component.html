@@ -1,0 +1,202 @@
+<div class="page-header">
+  <div>
+    <h1>Appointment Booking & Schedule</h1>
+    <p class="page-subtitle">Schedule an OPD visit for a registered patient and review today's appointments.</p>
+  </div>
+</div>
+
+<div class="two-col-grid">
+  <section class="card">
+    <div class="card-title">Book Appointment</div>
+
+    <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <form (ngSubmit)="bookAppointment()">
+      <div class="form-group">
+        <label for="apptPatient">Patient <span class="required">*</span></label>
+        <select id="apptPatient" name="patientId" [(ngModel)]="patientId">
+          <option [ngValue]="null" disabled>-- Select a patient --</option>
+          <option *ngFor="let p of patients" [ngValue]="p.id">
+            {{ p.name }} ({{ p.phoneNumber }})
+          </option>
+        </select>
+        <div class="field-error" *ngIf="fieldErrors['patientId']">{{ fieldErrors['patientId'] }}</div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label for="apptDoctor">Doctor <span class="required">*</span></label>
+          <button
+            type="button"
+            class="link-btn"
+            (click)="toggleAddDoctor()"
+          >
+            {{ showAddDoctor ? 'Close' : '+ Add New Doctor' }}
+          </button>
+        </div>
+        <select id="apptDoctor" name="doctorName" [(ngModel)]="doctorName">
+          <option value="" disabled *ngIf="doctors.length === 0">-- No doctors added --</option>
+          <option *ngFor="let doc of doctors" [value]="doc">{{ doc }}</option>
+        </select>
+        <div class="field-error" *ngIf="fieldErrors['doctorName']">{{ fieldErrors['doctorName'] }}</div>
+
+        <div class="add-doctor-box" *ngIf="showAddDoctor">
+          <div class="add-doctor-title">Add New Doctor</div>
+          <div class="alert alert-error" *ngIf="doctorError">{{ doctorError }}</div>
+          <div class="form-group">
+            <label for="newDoctorName">Doctor Name <span class="required">*</span></label>
+            <input
+              id="newDoctorName"
+              name="newDoctorName"
+              type="text"
+              [(ngModel)]="newDoctorName"
+              placeholder="e.g. Dr. Nisha Kapoor"
+            />
+          </div>
+          <div class="form-group">
+            <label for="newDoctorSpec">Specialization (Optional)</label>
+            <input
+              id="newDoctorSpec"
+              name="newDoctorSpecialization"
+              type="text"
+              [(ngModel)]="newDoctorSpecialization"
+              placeholder="e.g. Dermatology"
+            />
+          </div>
+          <div class="add-doctor-actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="addingDoctor"
+              (click)="saveNewDoctor()"
+            >
+              {{ addingDoctor ? 'Saving...' : 'Save Doctor' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              (click)="toggleAddDoctor()"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="apptDateTime">Date & Time <span class="required">*</span></label>
+        <input
+          id="apptDateTime"
+          name="appointmentDateTime"
+          type="datetime-local"
+          [(ngModel)]="appointmentDateTime"
+        />
+        <div class="field-error" *ngIf="fieldErrors['appointmentDateTime']">
+          {{ fieldErrors['appointmentDateTime'] }}
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary full-width"
+        [disabled]="submitting || patients.length === 0"
+      >
+        {{ submitting ? 'Booking...' : 'Book Appointment' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>
+        {{ viewMode === 'today' ? "Today's Appointments" : 'All Appointments' }}
+        ({{ appointments.length }})
+      </span>
+      <div class="toggle-group">
+        <button
+          type="button"
+          class="btn btn-sm"
+          [ngClass]="viewMode === 'today' ? 'btn-primary' : 'btn-secondary'"
+          (click)="setViewMode('today')"
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          [ngClass]="viewMode === 'all' ? 'btn-primary' : 'btn-secondary'"
+          (click)="setViewMode('all')"
+        >
+          All
+        </button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="loadingList">Loading appointments...</div>
+
+    <div class="empty-state" *ngIf="!loadingList && appointments.length === 0">
+      No {{ viewMode === 'today' ? "appointments scheduled for today" : "appointments found" }}.
+    </div>
+
+    <div class="table-wrap" *ngIf="!loadingList && appointments.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let appt of appointments">
+            <td>
+              <strong>{{ appt.appointmentDateTime | date:'shortTime' }}</strong>
+              <div class="sub-text">{{ appt.appointmentDateTime | date:'mediumDate' }}</div>
+            </td>
+            <td>
+              <strong>{{ appt.patientName }}</strong>
+              <div class="sub-text">{{ appt.patientGender }} · {{ appt.patientAge }}y · {{ appt.patientPhone }}</div>
+            </td>
+            <td>{{ appt.doctorName }}</td>
+            <td>
+              <span class="badge" [ngClass]="statusBadgeClass(appt.status)">
+                {{ appt.status }}
+              </span>
+            </td>
+            <td>
+              <div class="actions-cell">
+                <button
+                  *ngIf="appt.status === 'SCHEDULED'"
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="openConsultation(appt)"
+                >
+                  Start Consultation
+                </button>
+                <button
+                  *ngIf="appt.status === 'COMPLETED'"
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="openConsultation(appt)"
+                >
+                  View Summary
+                </button>
+                <button
+                  *ngIf="appt.status === 'SCHEDULED'"
+                  type="button"
+                  class="btn btn-danger-outline btn-sm"
+                  (click)="cancelAppointment(appt)"
+                >
+                  Cancel
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

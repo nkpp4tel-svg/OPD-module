@@ -1,0 +1,176 @@
+<div class="page-header">
+  <div>
+    <h1>Doctor Consultation Summary</h1>
+    <p class="page-subtitle">Record patient vitals and clinical notes, mark consultations complete, and review patient history.</p>
+  </div>
+</div>
+
+<div class="consult-grid">
+  <section class="card">
+    <div class="card-title">Consultation Form</div>
+
+    <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+    <div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <div class="form-group">
+      <label for="apptSelect">Select Pending Appointment</label>
+      <select
+        id="apptSelect"
+        name="selectedAppointmentId"
+        [(ngModel)]="selectedAppointmentId"
+        (ngModelChange)="onAppointmentSelectionChange($event)"
+      >
+        <option [ngValue]="null">-- Choose a scheduled appointment --</option>
+        <option *ngFor="let appt of scheduledAppointments" [ngValue]="appt.id">
+          #{{ appt.id }} · {{ appt.patientName }} — {{ appt.appointmentDateTime | date:'short' }} ({{ appt.doctorName }})
+        </option>
+      </select>
+      <div class="field-error" *ngIf="fieldErrors['appointmentId']">{{ fieldErrors['appointmentId'] }}</div>
+    </div>
+
+    <div class="patient-banner" *ngIf="selectedAppointment as appt">
+      <div>
+        <strong>{{ appt.patientName }}</strong>
+        <span class="banner-meta">
+          {{ appt.patientGender }} · {{ appt.patientAge }} yrs · {{ appt.patientPhone }}
+        </span>
+      </div>
+      <div class="banner-right">
+        <span
+          class="badge"
+          [class.badge-scheduled]="appt.status === 'SCHEDULED'"
+          [class.badge-completed]="appt.status === 'COMPLETED'"
+          [class.badge-cancelled]="appt.status === 'CANCELLED'"
+        >
+          {{ appt.status }}
+        </span>
+        <div class="banner-doc">{{ appt.doctorName }} · {{ appt.appointmentDateTime | date:'medium' }}</div>
+      </div>
+    </div>
+
+    <div class="completed-box" *ngIf="existingConsultation as saved">
+      <div class="completed-heading">Consultation Completed</div>
+      <div class="vitals-row">
+        <span class="vital-chip"><strong>BP:</strong> {{ saved.bloodPressure }}</span>
+        <span class="vital-chip"><strong>Temp:</strong> {{ saved.temperature }}</span>
+        <span class="vital-chip" *ngIf="saved.pulseRate"><strong>Pulse:</strong> {{ saved.pulseRate }} bpm</span>
+      </div>
+      <p class="saved-notes">{{ saved.notes }}</p>
+      <div class="completed-meta">Completed on {{ saved.completedAt | date:'medium' }}</div>
+    </div>
+
+    <form
+      *ngIf="selectedAppointment && selectedAppointment.status === 'SCHEDULED'"
+      (ngSubmit)="completeConsultation()"
+    >
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bpInput">Blood Pressure (Vital 1) <span class="required">*</span></label>
+          <input
+            id="bpInput"
+            name="bloodPressure"
+            type="text"
+            [(ngModel)]="bloodPressure"
+            placeholder="e.g. 120/80 mmHg"
+          />
+          <div class="field-error" *ngIf="fieldErrors['bloodPressure']">{{ fieldErrors['bloodPressure'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="tempInput">Temperature (Vital 2) <span class="required">*</span></label>
+          <input
+            id="tempInput"
+            name="temperature"
+            type="text"
+            [(ngModel)]="temperature"
+            placeholder="e.g. 98.6 °F"
+          />
+          <div class="field-error" *ngIf="fieldErrors['temperature']">{{ fieldErrors['temperature'] }}</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="pulseInput">Pulse Rate (bpm — Optional)</label>
+        <input
+          id="pulseInput"
+          name="pulseRate"
+          type="number"
+          min="20"
+          max="250"
+          [(ngModel)]="pulseRate"
+          placeholder="e.g. 74"
+        />
+        <div class="field-error" *ngIf="fieldErrors['pulseRate']">{{ fieldErrors['pulseRate'] }}</div>
+      </div>
+
+      <div class="form-group">
+        <label for="notesInput">Short Clinical Notes <span class="required">*</span></label>
+        <textarea
+          id="notesInput"
+          name="notes"
+          rows="4"
+          [(ngModel)]="notes"
+          placeholder="Diagnosis, observations, and short prescription summary..."
+        ></textarea>
+        <div class="field-error" *ngIf="fieldErrors['notes']">{{ fieldErrors['notes'] }}</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary full-width" [disabled]="submitting">
+        {{ submitting ? 'Saving Summary...' : 'Mark Consultation Complete' }}
+      </button>
+    </form>
+
+    <div class="empty-state" *ngIf="!selectedAppointment && scheduledAppointments.length === 0">
+      All scheduled appointments are currently completed. Book a new appointment to start a consultation.
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>Completed Consultations for Patient</span>
+    </div>
+
+    <div class="form-group">
+      <label for="historyPatientSelect">Select Patient</label>
+      <select
+        id="historyPatientSelect"
+        name="selectedHistoryPatientId"
+        [(ngModel)]="selectedHistoryPatientId"
+        (ngModelChange)="loadCompletedConsultations()"
+      >
+        <option [ngValue]="null" disabled>-- Select patient --</option>
+        <option *ngFor="let p of patients" [ngValue]="p.id">
+          {{ p.name }} ({{ p.phoneNumber }})
+        </option>
+      </select>
+    </div>
+
+    <div class="empty-state" *ngIf="loadingHistory">Loading patient consultation history...</div>
+
+    <div class="empty-state" *ngIf="!loadingHistory && completedConsultations.length === 0">
+      No completed consultations recorded for this patient yet.
+    </div>
+
+    <div class="history-list" *ngIf="!loadingHistory && completedConsultations.length > 0">
+      <article class="history-card" *ngFor="let item of completedConsultations">
+        <div class="history-top">
+          <div>
+            <strong>{{ item.doctorName }}</strong>
+            <div class="history-date">
+              Visited {{ item.appointmentDateTime | date:'medium' }}
+            </div>
+          </div>
+          <span class="badge badge-completed">COMPLETED</span>
+        </div>
+
+        <div class="vitals-row">
+          <span class="vital-chip"><strong>BP:</strong> {{ item.bloodPressure }}</span>
+          <span class="vital-chip"><strong>Temp:</strong> {{ item.temperature }}</span>
+          <span class="vital-chip" *ngIf="item.pulseRate"><strong>Pulse:</strong> {{ item.pulseRate }} bpm</span>
+        </div>
+
+        <p class="history-notes">{{ item.notes }}</p>
+      </article>
+    </div>
+  </section>
+</div>

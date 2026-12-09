@@ -1,0 +1,109 @@
+<div class="page-header">
+  <div>
+    <h1>OPD Sample Reports</h1>
+    <p class="page-subtitle">Daily outpatient volume, doctor-wise workload, and recent completed consultation summaries.</p>
+  </div>
+  <div class="report-actions no-print">
+    <button type="button" class="btn btn-secondary btn-sm" (click)="loadReport()">Refresh</button>
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-sm"
+      [disabled]="!report || report.recentConsultations.length === 0"
+      (click)="exportConsultationsCsv()"
+    >
+      Export CSV
+    </button>
+    <button type="button" class="btn btn-primary btn-sm" (click)="printReport()">Print Report</button>
+  </div>
+</div>
+
+<div class="alert alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+<div class="empty-state" *ngIf="loading">Loading OPD report...</div>
+
+<ng-container *ngIf="!loading && report as r">
+  <div class="kpi-grid">
+    <div class="card kpi-card">
+      <div class="kpi-label">Total Patients</div>
+      <div class="kpi-value">{{ r.totalPatients }}</div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">Today's Appointments</div>
+      <div class="kpi-value">{{ r.todayAppointments }}</div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">Pending Today</div>
+      <div class="kpi-value warning">{{ r.todayScheduled }}</div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">Completed Today</div>
+      <div class="kpi-value success">{{ r.todayCompleted }}</div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-label">All Consultations</div>
+      <div class="kpi-value">{{ r.totalCompletedConsultations }}</div>
+    </div>
+  </div>
+
+  <div class="reports-stack">
+    <section class="card">
+      <div class="card-title">Doctor-Wise Appointment Summary</div>
+      <div class="empty-state" *ngIf="r.doctorSummaries.length === 0">No appointments recorded yet.</div>
+      <div class="table-wrap" *ngIf="r.doctorSummaries.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Total Appointments</th>
+              <th>Completed</th>
+              <th>Scheduled</th>
+              <th>Completion %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let doc of r.doctorSummaries">
+              <td><strong>{{ doc.doctorName }}</strong></td>
+              <td>{{ doc.totalAppointments }}</td>
+              <td>{{ doc.completedAppointments }}</td>
+              <td>{{ doc.scheduledAppointments }}</td>
+              <td>{{ completionRate(doc.completedAppointments, doc.totalAppointments) }}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Recent Completed Consultations</div>
+      <div class="empty-state" *ngIf="r.recentConsultations.length === 0">No completed consultations yet.</div>
+      <div class="table-wrap" *ngIf="r.recentConsultations.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Completed At</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Vitals</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of r.recentConsultations">
+              <td>{{ c.completedAt | date:'medium' }}</td>
+              <td>
+                <strong>{{ c.patientName }}</strong>
+                <div class="sub-text">{{ c.patientPhone }}</div>
+              </td>
+              <td>{{ c.doctorName }}</td>
+              <td>
+                BP: {{ c.bloodPressure }}<br />
+                Temp: {{ c.temperature }}
+                <span *ngIf="c.pulseRate"><br />Pulse: {{ c.pulseRate }} bpm</span>
+              </td>
+              <td>{{ c.notes }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ng-container>

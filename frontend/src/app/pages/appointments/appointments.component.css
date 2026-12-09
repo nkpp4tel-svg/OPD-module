@@ -1,0 +1,58 @@
+.full-width {
+  width: 100%;
+}
+
+.toggle-group {
+  display: flex;
+  gap: 6px;
+}
+
+.sub-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.label-row label {
+  margin-bottom: 0;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.add-doctor-box {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #bfe3dc;
+  border-radius: 8px;
+  background: var(--primary-soft);
+}
+
+.add-doctor-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+
+.add-doctor-actions {
+  display: flex;
+  gap: 8px;
+}
